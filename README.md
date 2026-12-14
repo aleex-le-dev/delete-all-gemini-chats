@@ -19,7 +19,7 @@ Gemini has no "delete all chats" button. This small JavaScript snippet runs in y
    > If Chrome blocks pasting, type `allow pasting` and press Enter first.
 6. Let it run without touching the page. Reload the page (`F5`) to stop it.
 
-Tip: set `maxDeletes = 5` at the top of the script for a first test.
+Tip: set `maxDeletes = 5` at the top of the script for a first test. Set `keepPinned = false` to delete pinned chats too.
 
 Works with the Gemini interface in **English and French**.
 
@@ -30,10 +30,11 @@ Works with the Gemini interface in **English and French**.
 ### ✨ Fonctionnalités
 
 - Suppression automatique de toutes les conversations de la barre latérale
-- **Conservation des conversations épinglées** (détection par icône, `aria-label` ou texte « épinglée »)
+- **Conservation des conversations épinglées** (détection par l'icône `push_pin`), désactivable avec `keepPinned = false`
 - Défilement automatique pour charger et traiter tout l'historique
 - Compatible interface **française et anglaise** (Supprimer / Delete / Confirmer)
-- Évite les doublons (chaque conversation n'est traitée qu'une fois)
+- Vérifie que chaque conversation a réellement disparu avant de la compter, et réessaie jusqu'à 3 fois en cas d'échec
+- Attend l'ouverture du menu et de la fenêtre de confirmation au lieu de délais fixes
 - Arrêt automatique quand il n'y a plus rien à supprimer
 - Journal de progression dans la console
 
@@ -68,17 +69,19 @@ En haut du script :
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `maxDeletes` | `Infinity` | Nombre maximum de conversations à supprimer. Mettez par ex. `5` pour un premier test. |
+| `keepPinned` | `true` | `true` : les conversations épinglées sont conservées. `false` : elles sont supprimées aussi. |
 
-Les délais (`sleep(...)`) peuvent être augmentés si votre connexion est lente et que des suppressions sont ratées.
+En fin d'exécution, le script affiche les conversations qu'il n'a pas pu supprimer, avec la raison de chaque échec.
 
 ### 🔍 Fonctionnement
 
-1. Recherche les éléments de conversation dans la barre latérale (`[data-test-id="conversation"]`, liens `/app/…`, ou à défaut les `li` de la navigation).
+1. Recherche les éléments de conversation dans la barre latérale (`[data-test-id="conversation"]`, à défaut les liens `/app/…`, ou les `li` de la navigation).
 2. Pour chaque conversation non épinglée :
    - survol de l'élément pour afficher le bouton de menu ;
    - clic sur le menu (⋮) puis sur **Supprimer** ;
-   - clic sur le bouton de confirmation.
-3. Défilement de la liste pour charger les conversations suivantes.
+   - clic sur le bouton de confirmation dans la fenêtre de dialogue ;
+   - vérification que la conversation a disparu (sinon nouvel essai, 3 au maximum).
+3. Défilement de la liste pour charger les conversations suivantes, puis un dernier passage depuis le haut.
 4. Arrêt après 3 passages consécutifs sans suppression ni défilement possible.
 
 ### ❗ Limites
